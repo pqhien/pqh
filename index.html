@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MotoCare – Quản lý bảo dưỡng xe máy</title>
+<meta name="claude:search" content="Website demo quản lý bảo dưỡng xe máy cho xưởng dịch vụ. Chủ xe quản lý hồ sơ xe, đặt lịch, xem lịch sử và nhận nhắc thay dầu; nhân viên xác nhận lịch, lập phiếu dịch vụ, tự tính chi phí và trừ kho; quản trị xem kho, đơn giá và thống kê doanh thu. Giao diện chàm đậm với điểm nhấn hổ phách, có chế độ tối. Còn gọi là phần mềm garage, đồ án thực tập Flutter Firebase.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4FA;--sf:#fff;--ink:#14162B;--mut:#5B607A;--pri:#312E81;--onpri:#fff;--acc:#F59E0B;--onacc:#2b1b00;--ln:#DDE0EE;--bad:#B3261E;--ok:#17713F;--warn:#FFF1D0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C0E1C;--sf:#15182D;--ink:#E8EAFB;--mut:#9CA3C7;--pri:#8B93FF;--onpri:#0B0D26;--ln:#272C4D;--bad:#FF8A80;--ok:#6FD39B;--warn:#3a2f10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C0E1C;--sf:#15182D;--ink:#E8EAFB;--mut:#9CA3C7;--pri:#8B93FF;--onpri:#0B0D26;--ln:#272C4D;--bad:#FF8A80;--ok:#6FD39B;--warn:#3a2f10;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--pri);color:var(--onpri);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{background:var(--acc);color:var(--onacc);font-style:normal;padding:1px 8px;border-radius:4px}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+nav button{background:none;border:0;color:inherit;opacity:.75;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+nav button.on{opacity:1;background:rgba(255,255,255,.16);box-shadow:inset 0 -3px var(--acc)}
+.who{font-size:13px;display:flex;gap:10px;align-items:center}
+.who button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 10px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{margin:0 0 12px;font-size:20px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input,select{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.chip{border:1px solid var(--ln);background:var(--sf);border-radius:99px;padding:5px 12px;cursor:pointer}
+.chip.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.sm{font-size:12.5px;color:var(--mut)}
+.low{color:var(--bad)}
+.btn{background:var(--pri);color:var(--onpri);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:500}
+.btn.acc{background:var(--acc);color:var(--onacc);font-weight:700}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ln);padding:5px 10px}
+.line{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--ln)}
+.line span:first-child{flex:1}
+.q{display:inline-flex;align-items:center;gap:6px}
+.q button{width:26px;height:26px;border-radius:6px;border:1px solid var(--ln);background:var(--sf);cursor:pointer}
+.tot{display:flex;justify-content:space-between;padding:3px 0}
+.tot.big{font-size:18px;font-weight:700;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.msg{background:var(--warn);border-left:4px solid var(--acc);padding:9px 12px;border-radius:6px;margin:10px 0 12px}
+.msg.err{border-color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.wrap{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.row>.card{flex:1;min-width:230px}
+.num{font-size:24px;font-weight:700}
+.st{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--ln);white-space:nowrap}
+.st.pending{background:var(--warn)}.st.confirmed{color:var(--pri);border-color:var(--pri)}.st.done{color:var(--ok);border-color:var(--ok)}.st.cancelled{color:var(--bad)}
+.login{max-width:380px;margin:12vh auto;padding:0 16px}
+.login form{display:grid;gap:10px}
+svg text{fill:var(--mut);font-size:12px}svg rect{fill:var(--pri)}
+.foot{max-width:1100px;margin:0 auto;padding:8px 16px 24px;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="foot">Bản demo lưu dữ liệu trong trình duyệt. Khi triển khai thật, lớp dữ liệu này được thay bằng Firebase Authentication và Cloud Firestore trên ứng dụng Flutter. <button class="chip" data-a="reset">Đặt lại dữ liệu demo</button></div>
+<script>
+const app=document.getElementById('app'),DAY=864e5,KEY='motocare_demo_v1';
+const fmt=n=>Math.round(n).toLocaleString('vi-VN')+'đ',km=n=>Number(n).toLocaleString('vi-VN')+' km';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dts=t=>new Date(t).toLocaleDateString('vi-VN'),dt=t=>new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const ACC={chuxe:{pw:'123',name:'Quang Hiển',role:'customer'},nv01:{pw:'123',name:'Kỹ thuật viên Minh',role:'staff'},admin:{pw:'123',name:'Quản trị viên',role:'admin'}};
+const ROLE={customer:'Chủ xe',staff:'Nhân viên',admin:'Quản trị'},ST={pending:'Chờ xác nhận',confirmed:'Đã xác nhận',cancelled:'Đã hủy',done:'Hoàn thành'};
+function seed(){
+ const V=[['v1','chuxe','15B3-123.45','Honda','Air Blade',12500],['v2','khach02','15B1-678.90','Yamaha','Exciter',8300],['v3','khach03','15C1-246.80','Honda','Vision',21400]].map(v=>({id:v[0],o:v[1],plate:v[2],brand:v[3],model:v[4],km:v[5]}));
+ const SV=[['Thay dầu động cơ',30000],['Thay dầu láp',25000],['Vệ sinh lọc gió',20000],['Kiểm tra phanh, lốp',30000],['Thay bugi',20000],['Bảo dưỡng tổng quát',120000]].map((s,i)=>({id:'s'+(i+1),name:s[0],price:s[1]}));
+ const PT=[['Nhớt 10W-40',150000,40,10],['Dầu láp',70000,25,8],['Lọc gió',60000,15,6],['Bugi NGK',55000,6,8],['Má phanh trước',120000,12,5]].map((p,i)=>({id:'p'+(i+1),name:p[0],price:p[1],stock:p[2],min:p[3]}));
+ let s=11;const r=()=>(s=(s*9301+49297)%233280)/233280,now=Date.now();
+ const R=[{vid:'v1',staff:'Kỹ thuật viên Minh',t:now-20*DAY,km:11000,items:[{n:SV[0].name,q:1,p:30000},{n:PT[0].name,q:1,p:150000}],oil:true}];
+ for(let d=6;d>=1;d--){const n=1+Math.floor(r()*3);for(let k=0;k<n;k++){const v=V[1+Math.floor(r()*2)],a=SV[Math.floor(r()*6)],items=[{n:a.name,q:1,p:a.price}];
+  if(a.id==='s1')items.push({n:PT[0].name,q:1,p:150000});if(r()>.6)items.push({n:PT[2].name,q:1,p:60000});
+  R.push({vid:v.id,staff:'Kỹ thuật viên Minh',t:now-d*DAY+k*36e5,km:v.km-d*30,items,oil:a.id==='s1'})}}
+ R.forEach((x,i)=>{x.id='PDV'+(1001+i);x.cost=x.items.reduce((a,i)=>a+i.q*i.p,0)});
+ const at=(d,h)=>{const x=new Date(now+d*DAY);x.setHours(h,0,0,0);return x.getTime()};
+ return{vehicles:V,services:SV,parts:PT,recs:R,appts:[{id:'LH1',vid:'v1',t:at(2,9),note:'Kiểm tra định kỳ',st:'pending'},{id:'LH2',vid:'v2',t:at(1,14),note:'Thay nhớt',st:'confirmed'}],user:null};
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.vehicles)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const newRec=()=>({vid:'',km:'',sv:{},pt:{},appt:'',ok:false});
+const U={tab:'',msg:'',err:false,rec:newRec()};
+const say=(m,e)=>{U.msg=m;U.err=!!e};
+const veh=id=>S.vehicles.find(v=>v.id===id),vl=id=>{const v=veh(id);return v?v.brand+' '+v.model+' · '+v.plate:'—'};
+function remHtml(v){
+ const r=S.recs.filter(x=>x.vid===v.id&&x.oil).sort((a,b)=>b.t-a.t)[0];
+ if(!r)return'<p class="sm">Chưa có lần thay dầu nào để tính mốc nhắc.</p>';
+ const dk=r.km+2000,dd=r.t+60*DAY,left=dk-v.km,days=Math.ceil((dd-Date.now())/DAY),due=left<=0||days<=0;
+ return`<div class="msg ${due?'err':''}">Nhắc thay dầu: tại ${km(dk)} hoặc trước ${dts(dd)} (đến trước). ${due?'<b>Đã đến hạn.</b>':'Còn '+km(left)+' hoặc '+days+' ngày.'}</div>`;
+}
+const acts=(a,st)=>{const b=(t,v,c='ghost')=>`<button class="btn ${c}" data-a="ast" data-id="${a.id}" data-v="${v}">${t}</button> `;
+ if(st)return a.st==='pending'?b('Xác nhận','confirmed','')+b('Hủy','cancelled'):a.st==='confirmed'?`<button class="btn acc" data-a="make" data-id="${a.id}">Lập phiếu</button> `+b('Hủy','cancelled'):'';
+ return a.st==='pending'?b('Hủy lịch','cancelled'):''};
+const apptTable=(l,st)=>l.length?`<div class="card wrap"><table><tr><th>Mã</th><th>Thời gian</th><th>Xe</th><th>Nhu cầu</th><th>Trạng thái</th><th></th></tr>${l.map(a=>`<tr><td>${a.id}</td><td>${dt(a.t)}</td><td>${esc(vl(a.vid))}</td><td class="sm">${esc(a.note||'—')}</td><td><span class="st ${a.st}">${ST[a.st]}</span></td><td>${acts(a,st)}</td></tr>`).join('')}</table></div>`:'<p class="sm">Chưa có lịch hẹn nào.</p>';
+const recTable=l=>l.length?`<div class="card wrap"><table><tr><th>Mã phiếu</th><th>Ngày</th><th>Xe</th><th>Km</th><th>Hạng mục và phụ tùng</th><th>Chi phí</th></tr>${l.map(r=>`<tr><td>${r.id}</td><td>${dts(r.t)}</td><td>${esc(vl(r.vid))}</td><td>${km(r.km)}</td><td class="sm">${r.items.map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(', ')}</td><td>${fmt(r.cost)}</td></tr>`).join('')}</table></div>`:'<p class="sm">Chưa có phiếu dịch vụ nào.</p>';
+function loginView(){return`<div class="login"><div class="brand" style="color:var(--pri);margin-bottom:14px"><i>Moto</i>Care</div>
+<div class="card"><h2>Đăng nhập</h2>${U.msg?`<div class="msg err">${U.msg}</div>`:''}
+<form data-a="login"><input name="u" placeholder="Tên đăng nhập" autocomplete="username" required><input name="p" type="password" placeholder="Mật khẩu" autocomplete="current-password" required><button class="btn">Đăng nhập</button></form>
+<p class="sm">Tài khoản demo: chuxe (chủ xe), nv01 (nhân viên), admin (quản trị), mật khẩu 123.</p></div></div>`}
+function vehView(){
+ const m=S.vehicles.filter(v=>v.o===S.user.u);
+ return`<h2>Xe của tôi</h2>${m.length?`<div class="row">${m.map(v=>`<div class="card"><b>${esc(v.brand)} ${esc(v.model)}</b><div class="sm">${esc(v.plate)}</div><div class="num">${km(v.km)}</div>${remHtml(v)}</div>`).join('')}</div>`:'<p class="sm">Chưa có xe nào. Thêm xe ở biểu mẫu bên dưới.</p>'}
+<h2 style="margin-top:20px">Thêm xe mới</h2><form class="card tools" data-a="newveh"><input name="plate" placeholder="Biển số (15B3-123.45)" required style="flex:1;min-width:150px"><input name="brand" placeholder="Hãng" required style="width:120px"><input name="model" placeholder="Dòng xe" required style="width:130px"><input name="km" type="number" min="0" placeholder="Số km" required style="width:110px"><button class="btn">Thêm xe</button></form>`;
+}
+function bookView(){
+ const m=S.vehicles.filter(v=>v.o===S.user.u),ids=m.map(v=>v.id),l=S.appts.filter(a=>ids.includes(a.vid)).sort((a,b)=>b.t-a.t);
+ return`<h2>Đặt lịch bảo dưỡng</h2>${m.length?`<form class="card tools" data-a="book"><select name="vid">${m.map(v=>`<option value="${v.id}">${esc(vl(v.id))}</option>`).join('')}</select><input name="when" type="datetime-local" required><input name="note" placeholder="Nhu cầu (thay nhớt, kiểm tra phanh...)" style="flex:1;min-width:180px"><button class="btn acc">Gửi lịch hẹn</button></form>`:'<div class="msg">Bạn chưa có xe. Thêm xe ở tab Xe của tôi trước khi đặt lịch.</div>'}
+<h2 style="margin-top:20px">Lịch hẹn của tôi</h2>${apptTable(l,false)}`;
+}
+function histView(){const ids=S.vehicles.filter(v=>v.o===S.user.u).map(v=>v.id);return`<h2>Lịch sử bảo dưỡng</h2>${recTable(S.recs.filter(r=>ids.includes(r.vid)).sort((a,b)=>b.t-a.t))}`}
+function apptView(){return`<h2>Lịch hẹn</h2>${apptTable(S.appts.slice().sort((a,b)=>b.t-a.t),true)}`}
+function recView(){
+ const R=U.rec,ss=S.services.filter(s=>R.sv[s.id]).reduce((a,s)=>a+s.price,0),ps=S.parts.reduce((a,p)=>a+(R.pt[p.id]||0)*p.price,0);
+ return`<h2>Lập phiếu dịch vụ</h2><div class="card"><div class="tools"><select id="rv" style="flex:1;min-width:200px"><option value="">Chọn xe tiếp nhận</option>${S.vehicles.map(v=>`<option value="${v.id}" ${R.vid===v.id?'selected':''}>${esc(vl(v.id))} (${km(v.km)})</option>`).join('')}</select><input id="rkm" type="number" min="0" placeholder="Số km thực tế" value="${R.km}" style="width:150px"></div>
+<div class="sm">Hạng mục dịch vụ</div><div class="tools" style="margin-top:6px">${S.services.map(s=>`<button class="chip ${R.sv[s.id]?'on':''}" data-a="tsv" data-id="${s.id}">${esc(s.name)} · ${fmt(s.price)}</button>`).join('')}</div>
+<div class="sm">Phụ tùng thay thế</div>${S.parts.map(p=>`<div class="line"><span>${esc(p.name)}<br><span class="sm ${p.stock<=p.min?'low':''}">${fmt(p.price)} · còn ${p.stock}</span></span><span class="q"><button data-a="ptd" data-id="${p.id}" aria-label="Giảm">−</button>${R.pt[p.id]||0}<button data-a="pta" data-id="${p.id}" aria-label="Tăng">+</button></span></div>`).join('')}
+<div class="tot" style="margin-top:8px"><span>Công dịch vụ</span><span>${fmt(ss)}</span></div><div class="tot"><span>Phụ tùng</span><span>${fmt(ps)}</span></div><div class="tot big"><span>Tổng chi phí</span><span>${fmt(ss+ps)}</span></div>
+<div class="tools" style="margin-top:10px"><button class="btn acc" data-a="rec">Hoàn thành phiếu</button></div></div>
+<h2 style="margin-top:20px">Phiếu gần đây</h2>${recTable(S.recs.slice().sort((a,b)=>b.t-a.t).slice(0,8))}`;
+}
+function catView(ed){
+ const low=S.parts.filter(p=>p.stock<=p.min),inp=(v,c,id)=>ed?`<input type="number" min="0" value="${v}" data-c="${c}" data-id="${id}" style="width:100px">`:fmt(v);
+ return`<h2>${ed?'Dịch vụ và kho phụ tùng':'Kho phụ tùng'}</h2>${low.length?`<div class="msg err"><b>${low.length} phụ tùng sắp hết:</b> ${low.map(p=>esc(p.name)+' (còn '+p.stock+')').join(', ')}.</div>`:''}
+<div class="card wrap"><table><tr><th>Phụ tùng</th><th>Giá bán</th><th>Tồn</th><th>Tối thiểu</th><th>${ed?'Nhập thêm':'Trạng thái'}</th></tr>${S.parts.map(p=>`<tr><td>${esc(p.name)}</td><td>${inp(p.price,'pprice',p.id)}</td><td>${p.stock}</td><td>${p.min}</td><td>${ed?`<input type="number" min="1" id="in_${p.id}" style="width:80px"> <button class="btn ghost" data-a="restock" data-id="${p.id}">Nhập</button>`:`<span class="${p.stock<=p.min?'low':''}">${p.stock<=p.min?'Cần nhập':'Đủ hàng'}</span>`}</td></tr>`).join('')}</table></div>
+<h2 style="margin-top:20px">Danh mục dịch vụ</h2><div class="card wrap"><table><tr><th>Hạng mục</th><th>Đơn giá công</th></tr>${S.services.map(s=>`<tr><td>${esc(s.name)}</td><td>${inp(s.price,'sprice',s.id)}</td></tr>`).join('')}</table></div>`;
+}
+function statsView(){
+ const day=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+ const today=day(Date.now()),days=[];for(let i=6;i>=0;i--)days.push(today-i*DAY);
+ const rev=days.map(d=>S.recs.filter(o=>day(o.t)===d).reduce((a,o)=>a+o.cost,0)),max=Math.max(...rev,1),W=560,H=200;
+ const bars=rev.map((v,i)=>{const h=Math.round(v/max*140),x=20+i*76;return`<rect x="${x}" y="${170-h}" width="52" height="${h}" rx="4"/><text x="${x+26}" y="${164-h}" text-anchor="middle">${v?Math.round(v/1000)+'k':''}</text><text x="${x+26}" y="192" text-anchor="middle">${new Date(days[i]).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</text>`}).join('');
+ const cnt={};S.recs.forEach(o=>o.items.forEach(i=>cnt[i.n]=(cnt[i.n]||0)+i.q));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5),tot=S.recs.reduce((a,o)=>a+o.cost,0);
+ return`<h2>Thống kê doanh thu</h2><div class="row"><div class="card"><div class="sm">Tổng doanh thu</div><div class="num">${fmt(tot)}</div></div><div class="card"><div class="sm">Số phiếu dịch vụ</div><div class="num">${S.recs.length}</div></div><div class="card"><div class="sm">Trung bình mỗi phiếu</div><div class="num">${fmt(tot/Math.max(1,S.recs.length))}</div></div></div>
+<div class="card wrap" style="margin-top:12px"><b>Doanh thu 7 ngày gần nhất</b><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:420px" role="img" aria-label="Biểu đồ doanh thu 7 ngày">${bars}</svg></div>
+<div class="card" style="margin-top:12px"><b>Hạng mục và phụ tùng dùng nhiều</b><table>${top.map(([n,q],i)=>`<tr><td>${i+1}. ${esc(n)}</td><td>${q} lượt</td></tr>`).join('')}</table></div>`;
+}
+function render(){
+ if(!S.user){app.innerHTML=loginView();return}
+ const r=S.user.role,T={customer:[['veh','Xe của tôi'],['book','Đặt lịch'],['hist','Lịch sử bảo dưỡng']],staff:[['appt','Lịch hẹn'],['rec','Phiếu dịch vụ'],['cat','Kho']],admin:[['appt','Lịch hẹn'],['rec','Phiếu dịch vụ'],['cat','Dịch vụ và kho'],['stats','Thống kê']]}[r];
+ if(!T.some(t=>t[0]===U.tab))U.tab=T[0][0];
+ const V={veh:vehView,book:bookView,hist:histView,appt:apptView,rec:recView,cat:()=>catView(r==='admin'),stats:statsView};
+ app.innerHTML=`<header><div class="brand"><i>Moto</i>Care</div><nav>${T.map(t=>`<button class="${U.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</nav><div class="who">${esc(S.user.name)} (${ROLE[r]})<button data-a="logout">Đăng xuất</button></div></header>
+<main>${U.msg?`<div class="msg ${U.err?'err':''}" role="status">${U.msg}</div>`:''}${V[U.tab]()}</main>`;
+}
+function doRec(){
+ const R=U.rec,v=veh(R.vid);
+ if(!v)return say('Chọn xe cần bảo dưỡng.',true);
+ const k=Number(R.km);if(R.km===''||!(k>=0))return say('Nhập số km thực tế trên đồng hồ.',true);
+ const sv=S.services.filter(s=>R.sv[s.id]),pt=S.parts.filter(p=>R.pt[p.id]>0);
+ if(!sv.length&&!pt.length)return say('Chọn ít nhất một hạng mục hoặc phụ tùng.',true);
+ const bad=pt.find(p=>R.pt[p.id]>p.stock);if(bad)return say('Phụ tùng “'+esc(bad.name)+'” vượt tồn kho (còn '+bad.stock+'). Giảm số lượng hoặc nhập thêm hàng.',true);
+ if(k<v.km&&!R.ok){R.ok=true;return say('Số km '+km(k)+' thấp hơn mức đang lưu '+km(v.km)+'. Kiểm tra lại, hoặc bấm Hoàn thành phiếu lần nữa để xác nhận.',true)}
+ const items=sv.map(s=>({n:s.name,q:1,p:s.price})).concat(pt.map(p=>({n:p.name,q:R.pt[p.id],p:p.price})));
+ const rec={id:'PDV'+(1001+S.recs.length),vid:v.id,staff:S.user.name,t:Date.now(),km:k,items,cost:items.reduce((a,i)=>a+i.q*i.p,0),oil:!!R.sv.s1};
+ pt.forEach(p=>p.stock-=R.pt[p.id]);v.km=k;S.recs.push(rec);
+ const ap=S.appts.find(a=>a.id===R.appt);if(ap)ap.st='done';
+ save();say('Đã hoàn thành phiếu '+rec.id+': '+fmt(rec.cost)+'. Kho đã được trừ.'+(rec.oil?' Mốc nhắc thay dầu kế tiếp: '+km(k+2000)+' hoặc '+dts(Date.now()+60*DAY)+'.':''));U.rec=newRec();
+}
+function act(a,id,el){
+ if(a==='tab'){U.tab=id;say('')}
+ else if(a==='tsv'){U.rec.sv[id]=!U.rec.sv[id];U.rec.ok=false}
+ else if(a==='pta'){U.rec.pt[id]=(U.rec.pt[id]||0)+1}
+ else if(a==='ptd'){U.rec.pt[id]=Math.max(0,(U.rec.pt[id]||0)-1)}
+ else if(a==='rec')doRec();
+ else if(a==='ast'){const x=S.appts.find(q=>q.id===id);x.st=el.dataset.v;save();say('Lịch hẹn '+x.id+': '+ST[x.st]+'.')}
+ else if(a==='make'){const x=S.appts.find(q=>q.id===id);U.rec=newRec();U.rec.vid=x.vid;U.rec.appt=x.id;U.tab='rec';say('Đang lập phiếu cho lịch hẹn '+x.id+'. Nhập số km thực tế để tiếp tục.')}
+ else if(a==='restock'){const v=Number(document.getElementById('in_'+id).value),p=S.parts.find(q=>q.id===id);if(v>0){p.stock+=v;save();say('Đã nhập '+v+' “'+esc(p.name)+'” vào kho.')}else say('Nhập số lượng lớn hơn 0.',true)}
+ else if(a==='logout'){S.user=null;U.rec=newRec();say('')}
+ else if(a==='reset'){try{localStorage.removeItem(KEY)}catch(e){}S=seed();U.rec=newRec();say('')}
+ render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.tagName!=='FORM')act(b.dataset.a,b.dataset.id,b)});
+document.addEventListener('submit',e=>{
+ const f=e.target.closest('form[data-a]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
+ if(f.dataset.a==='login'){const k=d.u.trim().toLowerCase(),a=ACC[k];if(a&&a.pw===d.p){S.user={u:k,name:a.name,role:a.role};U.tab='';say('')}else say('Sai tên đăng nhập hoặc mật khẩu.',true)}
+ else if(f.dataset.a==='newveh'){const pl=d.plate.trim().toUpperCase();
+  if(!pl)say('Nhập biển số xe.',true);else if(S.vehicles.some(v=>v.plate===pl))say('Biển số '+esc(pl)+' đã có trong hệ thống.',true);
+  else{S.vehicles.push({id:'v'+Date.now(),o:S.user.u,plate:pl,brand:d.brand.trim(),model:d.model.trim(),km:+d.km});save();say('Đã thêm xe '+esc(pl)+'.')}}
+ else if(f.dataset.a==='book'){const t=new Date(d.when).getTime(),h=new Date(t).getHours();
+  if(isNaN(t))say('Chọn ngày giờ mong muốn.',true);
+  else if(t<=Date.now())say('Không thể đặt lịch trong quá khứ. Chọn thời điểm sau hiện tại.',true);
+  else if(h<7||h>=18)say('Xưởng làm việc từ 07:00 đến 18:00. Chọn khung giờ trong khoảng này.',true);
+  else if(S.appts.some(a=>a.st!=='cancelled'&&Math.floor(a.t/36e5)===Math.floor(t/36e5)))say('Khung giờ này đã kín. Chọn giờ khác.',true);
+  else{const a={id:'LH'+(1+S.appts.length),vid:d.vid,t,note:d.note.trim(),st:'pending'};S.appts.push(a);save();say('Đã gửi lịch hẹn '+a.id+' (Chờ xác nhận).')}}
+ render();
+});
+document.addEventListener('input',e=>{if(e.target.id==='rkm'){U.rec.km=e.target.value;U.rec.ok=false}});
+document.addEventListener('change',e=>{
+ const t=e.target,c=t.dataset.c;
+ if(t.id==='rv'){U.rec.vid=t.value;U.rec.ok=false;render()}
+ else if(c==='pprice'||c==='sprice'){const v=Number(t.value),x=(c==='pprice'?S.parts:S.services).find(q=>q.id===t.dataset.id);if(v>=0){x.price=v;save();say('Đã cập nhật đơn giá.');render()}}
+});
+render();
+</script>
+</body>
+</html>
